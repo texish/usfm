@@ -6,7 +6,13 @@
 \use{usfm}
 ```
 
-It loads [`document`](document.md).
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add usfm
+```
+
+It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md).
 
 ## A small example
 
@@ -81,7 +87,7 @@ Each of these is 1, and with 0 leaves something out.
 
 ## Readings over characters
 
-`\rb 哀|あい\rb*` sets the gloss as a [reading](../text.md) over the characters, and `\rb 哀歌|gloss="あい:か"\rb*` a part of it over
+`\rb 哀|あい\rb*` sets the gloss as a [reading](https://github.com/texish/texish/blob/v0.0.4/docs/reference/text.md) over the characters, and `\rb 哀歌|gloss="あい:か"\rb*` a part of it over
 each. A `\rb` that has no gloss is warned of.
 
 ## A running head
@@ -95,7 +101,7 @@ each. A `\rb` that has no gloss is warned of.
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names. A name here is `usfm`, the marker, and the part: `\usfmsstyle` is the look of `\s`, `usfmsabove` the space above it. All levels of a marker, `\s1` and `\s2`, share
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names. A name here is `usfm`, the marker, and the part: `\usfmsstyle` is the look of `\s`, `usfmsabove` the space above it. All levels of a marker, `\s1` and `\s2`, share
 them, but for the title: `\mt1` has `usfmmt…`, and `\mt2` and the others, the subtitles, have `usfmsubmt…`.
 
 ### Headings
@@ -180,7 +186,7 @@ For a script that Latin Modern Roman does not have, set `\docfont` before `\use{
 \usfm: ruth.usfm: there is no chapter 9 in the file, which has 1 to 2 (line 1, column 1):
 ```
 
-**`cannot read file '…'`**. The message says where it was looked for. A file stands beside the document. In a [project](../projects.md#naming-files) its name is a path from the root.
+**`cannot read file '…'`**. The message says where it was looked for. A file stands beside the document. In a [project](https://github.com/texish/texish/blob/v0.0.4/docs/reference/projects.md#naming-files) its name is a path from the root.
 
 ## What it does not do
 

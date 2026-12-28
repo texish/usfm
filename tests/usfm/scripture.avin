@@ -1,14 +1,22 @@
-module tests.packages.box
+module usfm
 
 // The `usfm` package: a book of Scripture is set from its file, by macros a document can define again.
 import avin.fs
 import avin.regex.Regex
 
-import tests.layout.assertNear
-
-import tests.packages.text.{
-  assertHas, assertInOrder, assertLacks, ChosenFonts, marksOn, once, runWith, settled, sheetTexts,
-  stopped, styleOf
+import texish.testing.{
+  assertHas,
+  assertLacks,
+  assertListedInOrder as assertInOrder,
+  assertNear,
+  ChosenFonts,
+  marksOn,
+  once,
+  runWith,
+  settled,
+  sheetTexts,
+  stopped,
+  styleOf,
 }
 
 private val mark = raw"""
