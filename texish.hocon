@@ -3,5 +3,5 @@ package {
   version = "1.0.0"
   license = "ISC"
   texish = "0.0.4"
-  description = "Scripture from a USFM file"
+  description = "Scripture set from a file in the USFM format"
 }

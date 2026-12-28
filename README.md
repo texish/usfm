@@ -101,7 +101,7 @@ each. A `\rb` that has no gloss is warned of.
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names. A name here is `usfm`, the marker, and the part: `\usfmsstyle` is the look of `\s`, `usfmsabove` the space above it. All levels of a marker, `\s1` and `\s2`, share
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names. A name here is `usfm`, the marker, and the part: `\usfmsstyle` is the look of `\s`, `usfmsabove` the space above it. All levels of a marker, `\s1` and `\s2`, share
 them, but for the title: `\mt1` has `usfmmt…`, and `\mt2` and the others, the subtitles, have `usfmsubmt…`.
 
 ### Headings
