@@ -5,5 +5,5 @@ package {
 }
 
 dependencies {
-  texish { git = "github.com/texish/texish", version = "0.0.4" }
+  texish { git = "github.com/texish/texish", version = "0.0.5" }
 }

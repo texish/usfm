@@ -21,7 +21,10 @@ import texish.testing.{
 }
 
 private setScripture(body: string, styling: string = "") -> Run =
-  once(s"\\use{usfm}\\def includegraphics [o] f {IMAGE}$styling\n$body\n", fonts = ChosenFonts())
+  once(
+    s"\\usepackage{usfm}\\renewcommand{\\includegraphics}[o=, f]{IMAGE}$styling\n$body\n",
+    fonts = ChosenFonts(),
+  )
 
 private val spans = [
   "wj", "nd", "add", "bk", "tl", "qt", "qs", "sc", "em", "it", "bd", "bdit", "k", "rq", "w", "no",
@@ -39,7 +42,7 @@ spanStyles()
   for name in spans
     assertStyles(
       name,
-      setScripture(body, s"\\addto usfm${name}style {$marked}"),
+      setScripture(body, s"\\addto\\usfm${name}style{$marked}"),
       plain,
       [s"X$name"],
     )
@@ -66,7 +69,7 @@ headingParts()
   for (name, command, above, below) in scriptureHeadings
     val body = s"\\usfmp{1}UPPER $command{HEAD}\\usfmp{1}LOWER"
     val plain = setScripture(body)
-    assertStyles(name, setScripture(body, s"\\addto usfm${name}style {$marked}"), plain, ["HEAD"])
+    assertStyles(name, setScripture(body, s"\\addto\\usfm${name}style{$marked}"), plain, ["HEAD"])
     val up = setScripture(body, s"\\set usfm${name}above {${above + 20.0}pt}")
     val down = setScripture(body, s"\\set usfm${name}below {${below + 20.0}pt}")
     assertMoved(s"$name above", spot(plain, "HEAD"), spot(up, "HEAD"), 0.0, 20.0)
@@ -124,38 +127,44 @@ scriptureMeasures()
 numbersInScripture()
   val body = "\\usfmc{7}\\usfmp{1}WORDS \\usfmv{8}MORE \\usfmp{1}LAST"
   val plain = setScripture(body)
-  assertStyles("c", setScripture(body, s"\\addto usfmcstyle {$marked}"), plain, ["7"])
-  assertStyles("verse", setScripture(body, s"\\addto usfmversestyle {$marked}"), plain, ["8"])
+  assertStyles("c", setScripture(body, s"\\addto\\usfmcstyle{$marked}"), plain, ["7"])
+  assertStyles("verse", setScripture(body, s"\\addto\\usfmversestyle{$marked}"), plain, ["8"])
   assertEq(styleOf(plain, "7"), "bold")
   assertEq(styleOf(plain, "WORDS"), "")
   assert(runWith(setScripture(body, "\\set usfmclines {3}"), "7").font.size
     > runWith(plain, "7").font.size + 5.0)
-  val raised = setScripture(body, "\\def usfmverseraise {6pt}")
+  val raised = setScripture(body, "\\renewcommand{\\usfmverseraise}{6pt}")
   assertMoved("raise", spot(plain, "8"), spot(raised, "8"), 0.0, -3.0)
-  assertHas(textOf(setScripture(body, "\\def usfmclayout num {\\noindent<\\num>}")), "<7>WORDS")
-  assertHas(textOf(setScripture(body, "\\def usfmverselayout num {(\\num)}")), "(8)MORE")
+  assertHas(
+    textOf(setScripture(body, "\\renewcommand{\\usfmclayout}[num]{\\noindent<\\num>}")),
+    "<7>WORDS",
+  )
+  assertHas(
+    textOf(setScripture(body, "\\renewcommand{\\usfmverselayout}[num]{(\\num)}")),
+    "(8)MORE",
+  )
 
 @test("notes, their callers and the caption of a figure have a style, and a figure a layout")
 notesAndFigures()
   val body = "\\usfmp{1}WORD\\usfmfootnote{+}{NOTE}\\usfmxref{q}{CROSS}"
   val plain = setScripture(body)
-  val both = setScripture(body, s"\\addto usfmfootnotestyle {$marked}")
+  val both = setScripture(body, s"\\addto\\usfmfootnotestyle{$marked}")
   assertStyles("footnote", both, plain, ["NOTE", "CROSS"])
-  assertStyles("xref", setScripture(body, s"\\addto usfmxrefstyle {$marked}"), plain, ["CROSS"])
+  assertStyles("xref", setScripture(body, s"\\addto\\usfmxrefstyle{$marked}"), plain, ["CROSS"])
   assertStyles(
     "caller",
-    setScripture(body, s"\\addto usfmcallerstyle {$marked}"),
+    setScripture(body, s"\\addto\\usfmcallerstyle{$marked}"),
     plain,
     ["q", "q"],
   )
   val figure = "\\usfmfig{a.png}{span}{CAPTION}"
   assertStyles(
     "caption",
-    setScripture(figure, s"\\addto usfmfigcaptionstyle {$marked}"),
+    setScripture(figure, s"\\addto\\usfmfigcaptionstyle{$marked}"),
     setScripture(figure),
     ["CAPTION"],
   )
-  val layout = "\\def usfmfiglayout file width caption {<\\file,\\width,\\caption>}"
+  val layout = "\\renewcommand{\\usfmfiglayout}[file, width, caption]{<\\file,\\width,\\caption>}"
   assertHas(textOf(setScripture(figure, layout)), "<a.png,span,CAPTION>")
   assertLacks(textOf(setScripture(figure, "\\set usfmfigures {0}")), "CAPTION")
 

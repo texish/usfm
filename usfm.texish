@@ -2,25 +2,25 @@
 //
 // Load it and hand the \usfm primitive a file:
 //
-//     \use{usfm}
+//     \usepackage{usfm}
 //     \usfm{john.usfm}
 //
 // The primitive translates the file's markers into calls on the \usfm… macros defined below, \usfms for \s and so on,
 // so every visible decision — the chapter figure, the verse number, the poetry indents, the section headings, the
 // footnotes, the words of Jesus — is one a document can change before the call:
 //
-//     \use{usfm}
-//     \def usfmwjstyle {}                 // words of Jesus in plain black rather than red
-//     \addto usfmsstyle {\color{navy}}    // section headings in blue
-//     \set usfmsabove {12pt}              // and more space above them
-//     \set usfmsalign {center}            // and in the middle
-//     \set usfmqindent {24}               // a deeper poetry indent
+//     \usepackage{usfm}
+//     \renewcommand{\usfmwjstyle}{}      // words of Jesus in plain black rather than red
+//     \addto\usfmsstyle{\color{navy}}   // section headings in blue
+//     \set usfmsabove {12pt}             // and more space above them
+//     \set usfmsalign {center}           // and in the middle
+//     \set usfmqindent {24}              // a deeper poetry indent
 //     \usfm{psalms.usfm}
 //
 // A part of a book is set by its chapters, or by verses, without the titles and the introduction of the book:
 //
-//     \usfm[chapters:15]{luke.usfm}
-//     \usfm[chapters:15:11-32]{luke.usfm}
+//     \usfm[chapters=15]{luke.usfm}
+//     \usfm[chapters=15:11-32]{luke.usfm}
 //
 // The names are the marker's with a word after it (docs/styling.md says what each word means): …style for how the
 // letters look, …align for left, center or right, …above and …below for the space around it, …indent for how far it is
@@ -30,19 +30,18 @@
 //
 // The format builds on `document`, so its title, sectioning and size commands are available too.
 
-\use{document}
+\usepackage{document}
 
 // ---- Body defaults --------------------------------------------------------------
-// The text of the book, and all that goes with it, is in \docfont, the typeface of what the packages set (the
-// typefaces package); its titles and headings are in \headingfont, which is \docfont until it is set itself. A
-// document that sets Scripture in a non-Latin script sets \docfont before \use{usfm} and the whole book follows:
-// \def docfont {cjksc} for Chinese, {arabic}, {hebrew}, {devanagari} … A family with no italic or small-caps cut (a
-// CJK face, say) substitutes its nearest available weight automatically, so a heading or a reference line still sets.
+// The text of the book, and all that goes with it, is in the main family of the document; its titles and headings are
+// in \headingfont, which is that family until it is set itself (the typefaces package). A document that sets Scripture
+// in a non-Latin script chooses the family and the whole book follows: \setmainfont{Noto Serif SC} for Chinese,
+// \setmainfont{Noto Serif Hebrew} for Hebrew … A family with no italic or small-caps cut (a CJK face, say) substitutes
+// its nearest available weight automatically, so a heading or a reference line still sets.
 //
 // A 10pt body on a 12pt baseline. A document overrides either before \usfm{…}. The first line of a paragraph is
 // indented by usfmpindent: \parindent itself is set by each paragraph, as lines of poetry have none.
-\font \docfont 10 regular
-\set baselineskip {12}
+\normalfont\fontsize{10}
 \set usfmpindent {15}
 
 // ---- What is set and what is left out -------------------------------------------
@@ -67,9 +66,9 @@
 // ---- Book identity --------------------------------------------------------------
 // \h records the running book name in \usfmbook (for a document that wants a running head); \toc entries are not
 // printed. Both are redefinable.
-\def usfmbook {}
-\def usfmh n t {\gdef usfmbook {\t}}
-\def usfmtoc n t {}
+\newcommand{\usfmbook}{}
+\newcommand{\usfmh}[n, t]{\global\renewcommand{\usfmbook}{\t}}
+\newcommand{\usfmtoc}[n, t]{}
 
 // ---- Titles and headings ----------------------------------------------------------
 // Each is one or more lines by itself: a paragraph and not a single \centerline or \leftline, so that a long book name
@@ -81,80 +80,80 @@
 //
 // usfmshape gives a paragraph its shape: its indents at both sides, the glue that fills its last line, the indentation of
 // its first line and how much further in the lines are that it runs on to.
-\def usfmshape left right fill first hang {\set leftskip {\left}\set rightskip {\right}\set parfillskip {\fill}\set parindent {\first}\set runoverindent {\hang}}
-\def usfmcenter {\usfmshape{0 plus 1fil}{0 plus 1fil}{0}{0}{0}}
-\def usfmleftpar {\usfmshape{0}{0 plus 1fil}{0 plus 1fil}{0}{0}}
-\def usfmrightpar {\usfmshape{0 plus 1fil}{0}{0}{0}{0}}
-\def usfmalign side {\if {side = "center"}\usfmcenter\else\if {side = "right"}\usfmrightpar\else\usfmleftpar\fi\fi}
-\def usfmheading style above below t {\par\addheadingskip\above\usfmheadingset{\style}{\below}{\t}}
-\def usfmunder style above below t {\usfmlabelfirst\usfmheading{\style}{\above}{\below}{\t}}
-\def usfmheadingset style below t {{\inplace\style\headingset{\noindent\t}}\headingend{\below}}
+\newcommand{\usfmshape}[left, right, fill, first, hang]{\set leftskip {\left}\set rightskip {\right}\set parfillskip {\fill}\set parindent {\first}\set runoverindent {\hang}}
+\newcommand{\usfmcenter}{\usfmshape{0 plus 1fil}{0 plus 1fil}{0}{0}{0}}
+\newcommand{\usfmleftpar}{\usfmshape{0}{0 plus 1fil}{0 plus 1fil}{0}{0}}
+\newcommand{\usfmrightpar}{\usfmshape{0 plus 1fil}{0}{0}{0}{0}}
+\newcommand{\usfmalign}[side]{\if {side = "center"}\usfmcenter\else\if {side = "right"}\usfmrightpar\else\usfmleftpar\fi\fi}
+\newcommand{\usfmheading}[style, above, below, t]{\par\addheadingskip\above\usfmheadingset{\style}{\below}{\t}}
+\newcommand{\usfmunder}[style, above, below, t]{\usfmlabelfirst\usfmheading{\style}{\above}{\below}{\t}}
+\newcommand{\usfmheadingset}[style, below, t]{{\inplace\style\headingset{\noindent\t}}\headingend{\below}}
 
 // \mt1 is the book title; the other \mt levels are its subtitles, most often above it in the file, set smaller, and
 // their settings are those of `submt`. \mte is the title again at the end of the book.
 \set usfmmtalign {center}
-\def usfmmtstyle {\font \headingfont 22 bold}
+\newcommand{\usfmmtstyle}{\normalfont\headingfont\fontsize{22}\bfseries}
 \set usfmmtabove {12pt plus 4pt minus 4pt}
 \set usfmmtbelow {6pt plus 2pt minus 2pt}
 \set usfmsubmtalign {center}
-\def usfmsubmtstyle {\font \headingfont 13 regular}
+\newcommand{\usfmsubmtstyle}{\normalfont\headingfont\fontsize{13}}
 \set usfmsubmtabove {6pt plus 2pt minus 2pt}
 \set usfmsubmtbelow {3pt plus 1pt minus 1pt}
-\def usfmtitle style above below t {\par\vskip\above\usfmheadingset{\style}{\below}{\t}}
-\def usfmmt n= t {\if {n > 1}\usfmtitle{\usfmalign{\usfmsubmtalign}\inplace\usfmsubmtstyle}{\usfmsubmtabove}{\usfmsubmtbelow}{\t}\else\usfmtitle{\usfmalign{\usfmmtalign}\inplace\usfmmtstyle}{\usfmmtabove}{\usfmmtbelow}{\t}\fi}
-\def usfmmte n t {\usfmmt{\n}{\t}}
+\newcommand{\usfmtitle}[style, above, below, t]{\par\vspace{\above}\usfmheadingset{\style}{\below}{\t}}
+\newcommand{\usfmmt}[n: value, t]{\if {n > 1}\usfmtitle{\usfmalign{\usfmsubmtalign}\inplace\usfmsubmtstyle}{\usfmsubmtabove}{\usfmsubmtbelow}{\t}\else\usfmtitle{\usfmalign{\usfmmtalign}\inplace\usfmmtstyle}{\usfmmtabove}{\usfmmtbelow}{\t}\fi}
+\newcommand{\usfmmte}[n, t]{\usfmmt{\n}{\t}}
 
 // \ms is a major section title such as a psalter's book division, \mr its reference line.
 \set usfmmsalign {center}
-\def usfmmsstyle {\font \headingfont 14 bold}
+\newcommand{\usfmmsstyle}{\normalfont\headingfont\fontsize{14}\bfseries}
 \set usfmmsabove {12pt plus 4pt minus 4pt}
 \set usfmmsbelow {3pt plus 1pt minus 1pt}
-\def usfmms n t {\usfmheading{\usfmalign{\usfmmsalign}\inplace\usfmmsstyle}{\usfmmsabove}{\usfmmsbelow}{\t}}
+\newcommand{\usfmms}[n, t]{\usfmheading{\usfmalign{\usfmmsalign}\inplace\usfmmsstyle}{\usfmmsabove}{\usfmmsbelow}{\t}}
 \set usfmmralign {center}
-\def usfmmrstyle {\font \docfont 10 italic}
+\newcommand{\usfmmrstyle}{\normalfont\fontsize{10}\itshape}
 \set usfmmrabove {0pt}
 \set usfmmrbelow {6pt plus 2pt minus 2pt}
-\def usfmmr n t {\usfmheading{\usfmalign{\usfmmralign}\inplace\usfmmrstyle}{\usfmmrabove}{\usfmmrbelow}{\t}}
+\newcommand{\usfmmr}[n, t]{\usfmheading{\usfmalign{\usfmmralign}\inplace\usfmmrstyle}{\usfmmrabove}{\usfmmrbelow}{\t}}
 
 // \s is a section heading (bold), and \r the parallel-passage references beneath it (small italic), whose settings \sr,
 // the range of a section, has too.
 \set usfmsalign {left}
-\def usfmsstyle {\font \headingfont 11 bold}
+\newcommand{\usfmsstyle}{\normalfont\headingfont\fontsize{11}\bfseries}
 \set usfmsabove {6pt plus 2pt minus 2pt}
 \set usfmsbelow {3pt plus 1pt minus 1pt}
-\def usfms n t {\usfmunder{\usfmalign{\usfmsalign}\inplace\usfmsstyle}{\usfmsabove}{\usfmsbelow}{\t}}
+\newcommand{\usfms}[n, t]{\usfmunder{\usfmalign{\usfmsalign}\inplace\usfmsstyle}{\usfmsabove}{\usfmsbelow}{\t}}
 \set usfmralign {left}
-\def usfmrstyle {\font \docfont 9 italic}
+\newcommand{\usfmrstyle}{\normalfont\fontsize{9}\itshape}
 \set usfmrabove {0pt}
 \set usfmrbelow {3pt plus 1pt minus 1pt}
-\def usfmr n t {\usfmunder{\usfmalign{\usfmralign}\inplace\usfmrstyle}{\usfmrabove}{\usfmrbelow}{\t}}
-\def usfmsr n t {\usfmr{\n}{\t}}
+\newcommand{\usfmr}[n, t]{\usfmunder{\usfmalign{\usfmralign}\inplace\usfmrstyle}{\usfmrabove}{\usfmrbelow}{\t}}
+\newcommand{\usfmsr}[n, t]{\usfmr{\n}{\t}}
 
 // \d is a psalm's descriptive title, or superscription, which can carry its own \v; \sp a speaker label; \qa an
 // acrostic heading; \cd what a chapter is about.
 \set usfmdalign {left}
-\def usfmdstyle {\font \docfont 10 italic}
+\newcommand{\usfmdstyle}{\normalfont\fontsize{10}\itshape}
 \set usfmdabove {3pt plus 1pt minus 1pt}
 \set usfmdbelow {3pt plus 1pt minus 1pt}
-\def usfmd n t {\usfmunder{\usfmalign{\usfmdalign}\inplace\usfmdstyle}{\usfmdabove}{\usfmdbelow}{\t}}
+\newcommand{\usfmd}[n, t]{\usfmunder{\usfmalign{\usfmdalign}\inplace\usfmdstyle}{\usfmdabove}{\usfmdbelow}{\t}}
 \set usfmspalign {left}
-\def usfmspstyle {\font \headingfont 10 bold}
+\newcommand{\usfmspstyle}{\normalfont\headingfont\fontsize{10}\bfseries}
 \set usfmspabove {3pt plus 1pt minus 1pt}
 \set usfmspbelow {3pt plus 1pt minus 1pt}
-\def usfmsp n t {\usfmunder{\usfmalign{\usfmspalign}\inplace\usfmspstyle}{\usfmspabove}{\usfmspbelow}{\t}}
+\newcommand{\usfmsp}[n, t]{\usfmunder{\usfmalign{\usfmspalign}\inplace\usfmspstyle}{\usfmspabove}{\usfmspbelow}{\t}}
 \set usfmqaalign {left}
-\def usfmqastyle {\font \headingfont 11 bold}
+\newcommand{\usfmqastyle}{\normalfont\headingfont\fontsize{11}\bfseries}
 \set usfmqaabove {3pt plus 1pt minus 1pt}
 \set usfmqabelow {3pt plus 1pt minus 1pt}
-\def usfmqa n t {\usfmunder{\usfmalign{\usfmqaalign}\inplace\usfmqastyle}{\usfmqaabove}{\usfmqabelow}{\t}}
+\newcommand{\usfmqa}[n, t]{\usfmunder{\usfmalign{\usfmqaalign}\inplace\usfmqastyle}{\usfmqaabove}{\usfmqabelow}{\t}}
 \set usfmcdalign {left}
-\def usfmcdstyle {\font \docfont 9 italic}
+\newcommand{\usfmcdstyle}{\normalfont\fontsize{9}\itshape}
 \set usfmcdabove {3pt plus 1pt minus 1pt}
 \set usfmcdbelow {3pt plus 1pt minus 1pt}
-\def usfmcd n t {\usfmunder{\usfmalign{\usfmcdalign}\inplace\usfmcdstyle}{\usfmcdabove}{\usfmcdbelow}{\t}}
+\newcommand{\usfmcd}[n, t]{\usfmunder{\usfmalign{\usfmcdalign}\inplace\usfmcdstyle}{\usfmcdabove}{\usfmcdbelow}{\t}}
 
 // \periph names a division of a file of front or back matter, for a program and not for a reader.
-\def usfmperiph n t {}
+\newcommand{\usfmperiph}[n, t]{}
 
 // ---- Book introduction ----------------------------------------------------------
 // A book may open with an introduction: its own titles (\imt, and \imte at its end), section headings (\is), an outline
@@ -162,55 +161,55 @@
 // their Scripture counterparts a size quieter. \iot has the settings of \is until it has its own. \ib is a blank line
 // within the introduction. \ie (intro end) is dropped by the reader.
 \set usfmimtalign {center}
-\def usfmimtstyle {\font \headingfont 12 bold}
+\newcommand{\usfmimtstyle}{\normalfont\headingfont\fontsize{12}\bfseries}
 \set usfmimtabove {6pt plus 2pt minus 2pt}
 \set usfmimtbelow {3pt plus 1pt minus 1pt}
-\def usfmimt n t {\usfmheading{\usfmalign{\usfmimtalign}\inplace\usfmimtstyle}{\usfmimtabove}{\usfmimtbelow}{\t}}
-\def usfmimte n t {\usfmimt{\n}{\t}}
+\newcommand{\usfmimt}[n, t]{\usfmheading{\usfmalign{\usfmimtalign}\inplace\usfmimtstyle}{\usfmimtabove}{\usfmimtbelow}{\t}}
+\newcommand{\usfmimte}[n, t]{\usfmimt{\n}{\t}}
 \set usfmisalign {left}
-\def usfmisstyle {\font \headingfont 11 bold}
+\newcommand{\usfmisstyle}{\normalfont\headingfont\fontsize{11}\bfseries}
 \set usfmisabove {3pt plus 1pt minus 1pt}
 \set usfmisbelow {3pt plus 1pt minus 1pt}
-\def usfmis n t {\usfmheading{\usfmalign{\usfmisalign}\inplace\usfmisstyle}{\usfmisabove}{\usfmisbelow}{\t}}
-\def usfmiotalign {\usfmisalign}
-\def usfmiotstyle {\inplace\usfmisstyle}
-\def usfmiotabove {\usfmisabove}
-\def usfmiotbelow {\usfmisbelow}
-\def usfmiot n t {\usfmheading{\usfmalign{\usfmiotalign}\inplace\usfmiotstyle}{\usfmiotabove}{\usfmiotbelow}{\t}}
+\newcommand{\usfmis}[n, t]{\usfmheading{\usfmalign{\usfmisalign}\inplace\usfmisstyle}{\usfmisabove}{\usfmisbelow}{\t}}
+\newcommand{\usfmiotalign}{\usfmisalign}
+\newcommand{\usfmiotstyle}{\inplace\usfmisstyle}
+\newcommand{\usfmiotabove}{\usfmisabove}
+\newcommand{\usfmiotbelow}{\usfmisbelow}
+\newcommand{\usfmiot}[n, t]{\usfmheading{\usfmalign{\usfmiotalign}\inplace\usfmiotstyle}{\usfmiotabove}{\usfmiotbelow}{\t}}
 
 // An entry of the outline is set in by usfmioindent for each level, and an item of a list by usfmiliindent, and the
 // lines they run on to are further in, usfmiohang and usfmilihang. The
 // indented paragraphs, \ipi, \imi, \ipq and \imq, are set in by usfmipiindent.
-\def usfmiostyle {}
+\newcommand{\usfmiostyle}{}
 \set usfmioindent {12}
 \set usfmiohang {12}
-\def usfmio n= t {\par{\usfmshape{\the{n * usfmioindent}}{0 plus 1fil}{0 plus 1fil}{0}{\usfmiohang}\inplace\usfmiostyle\noindent\t\par}\noindent}
+\newcommand{\usfmio}[n: value, t]{\par{\usfmshape{\the{n * usfmioindent}}{0 plus 1fil}{0 plus 1fil}{0}{\usfmiohang}\inplace\usfmiostyle\noindent\t\par}\noindent}
 \set usfmipiindent {18}
-\def usfmip n {\par\usfmprose}
-\def usfmipi n {\par\usfmprose\set leftskip = {usfmipiindent}}
-\def usfmim n {\par\usfmprose\noindent}
-\def usfmimi n {\par\usfmprose\set leftskip = {usfmipiindent}\noindent}
-\def usfmipq n {\par\usfmprose\set leftskip = {usfmipiindent}\set rightskip = {usfmipiindent}}
-\def usfmimq n {\par\usfmprose\set leftskip = {usfmipiindent}\set rightskip = {usfmipiindent}\noindent}
-\def usfmipr n {\par\usfmrightpar\noindent}
-\def usfmipc n {\par\usfmcenter\noindent}
-\def usfmiq n {\par\usfmpoetry{n}{0}\noindent}
+\newcommand{\usfmip}[n]{\par\usfmprose}
+\newcommand{\usfmipi}[n]{\par\usfmprose\set leftskip = {usfmipiindent}}
+\newcommand{\usfmim}[n]{\par\usfmprose\noindent}
+\newcommand{\usfmimi}[n]{\par\usfmprose\set leftskip = {usfmipiindent}\noindent}
+\newcommand{\usfmipq}[n]{\par\usfmprose\set leftskip = {usfmipiindent}\set rightskip = {usfmipiindent}}
+\newcommand{\usfmimq}[n]{\par\usfmprose\set leftskip = {usfmipiindent}\set rightskip = {usfmipiindent}\noindent}
+\newcommand{\usfmipr}[n]{\par\usfmrightpar\noindent}
+\newcommand{\usfmipc}[n]{\par\usfmcenter\noindent}
+\newcommand{\usfmiq}[n]{\par\usfmpoetry{n}{0}\noindent}
 \set usfmiliindent {18}
-\def usfmilihang {\usfmlihang}
-\def usfmili n= {\par\usfmshape{\the{n * usfmiliindent}}{0}{0 plus 1fil}{0}{\usfmilihang}\noindent}
-\def usfmiex n {\par\usfmprose\noindent}
-\def usfmib {\usfmb}
+\newcommand{\usfmilihang}{\usfmlihang}
+\newcommand{\usfmili}[n: value]{\par\usfmshape{\the{n * usfmiliindent}}{0}{0 plus 1fil}{0}{\usfmilihang}\noindent}
+\newcommand{\usfmiex}[n]{\par\usfmprose\noindent}
+\newcommand{\usfmib}{\usfmb}
 
 // ---- Chapters and verses --------------------------------------------------------
 // A chapter number is held until the next body paragraph, which opens with it set as a large figure (\usfmclayout)
-// — so the number leads the chapter's first paragraph, after any heading. The figure is document's \dropcap with an
+// — so the number leads the chapter's first paragraph, after any heading. The figure is document's \lettrine with an
 // empty word-remainder: the number is enlarged until it spans two lines (its top on the first line's cap height,
-// its baseline on the second) and the opening lines are carved around it. \dropcap opens the paragraph itself (it
+// its baseline on the second) and the opening lines are carved around it. \lettrine opens the paragraph itself (it
 // registers the carve between paragraphs, then runs its own \noindent), so the paragraph macros emit the figure in
-// vertical mode — they no longer \noindent ahead of it. Because \dropcap carves with a \cutout rather than a
+// vertical mode — they no longer \noindent ahead of it. Because \lettrine carves with a \cutout rather than a
 // hanging indent, the carve reaches across a paragraph break: a chapter whose verse 1 is a short one-line
 // paragraph, followed by verse 2 as a new paragraph, still flows that next paragraph around the number instead of
-// letting it ride onto the figure. Verse numbers are small and raised, in the bold of \docfont as the figure is
+// letting it ride onto the figure. Verse numbers are small and raised, in the bold of the main family as the figure is
 // (\usfmverselayout): the bold keeps them clear at that size and apart from the text and from the callers of the notes,
 // and every typeface has a bold or the nearest to it, where most have no sans serif. Verse 1's number is
 // omitted: the chapter figure already marks where the first verse begins, as in most printed Bibles. A verse marked
@@ -232,38 +231,38 @@
 // usfmclines, how many lines it spans; usfmcsep, the space between it and the text; and usfmcabove, the space above a
 // chapter. \usfmclayout is given the number and begins the paragraph.
 \set usfmchappending {0}
-\def usfmchapno {}
-\def usfmcstyle {\bfseries}
+\newcommand{\usfmchapno}{}
+\newcommand{\usfmcstyle}{\bfseries}
 \set usfmcabove {6pt plus 2pt minus 2pt}
 \set usfmclines {2}
 \set usfmcsep {5}
-\def usfmchapalt {}
-\def usfmclayout num {\dropcap[\usfmclines][\usfmcsep]{\num}{}}
-\def usfmcastyle {\itshape}
-\def usfmcalayout num {{\inplace\usfmcastyle(\num)}}
-\def usfmchapfig {{\inplace\usfmcstyle\usfmclayout{\usfmchapno}}\if {given(usfmchapalt)}\usfmcalayout{\usfmchapalt} \fi}
-\def usfmc n {\gdef usfmchapno {\n}\gdef usfmchapalt {}\keep\set usfmchappending {1}\if {usfmnotesby = "chapter"}\global\set footnoteno {0}\fi\par\addvspace\usfmcabove}
-\def usfmcp n t {\if {usfmchappending > 0}\gdef usfmchapno {\trim{\t}}\fi}
-\def usfmca n {\gdef usfmchapalt {\n}}
+\newcommand{\usfmchapalt}{}
+\newcommand{\usfmclayout}[num]{\lettrine[\usfmclines][\usfmcsep]{\num}{}}
+\newcommand{\usfmcastyle}{\itshape}
+\newcommand{\usfmcalayout}[num]{{\inplace\usfmcastyle(\num)}}
+\newcommand{\usfmchapfig}{{\inplace\usfmcstyle\usfmclayout{\usfmchapno}}\if {given(usfmchapalt)}\usfmcalayout{\usfmchapalt} \fi}
+\newcommand{\usfmc}[n]{\global\renewcommand{\usfmchapno}{\n}\global\renewcommand{\usfmchapalt}{}\keep\set usfmchappending {1}\if {usfmnotesby = "chapter"}\setcounter{footnote}{0}\fi\par\addvspace\usfmcabove}
+\newcommand{\usfmcp}[n, t]{\if {usfmchappending > 0}\global\renewcommand{\usfmchapno}{\trim{\t}}\fi}
+\newcommand{\usfmca}[n]{\global\renewcommand{\usfmchapalt}{\n}}
 
-\def usfmcllabel {}
+\newcommand{\usfmcllabel}{}
 \set usfmclalign {center}
-\def usfmclstyle {\font \headingfont 13 bold}
+\newcommand{\usfmclstyle}{\normalfont\headingfont\fontsize{13}\bfseries}
 \set usfmclabove {6pt plus 2pt minus 2pt}
 \set usfmclbelow {3pt plus 1pt minus 1pt}
-\def usfmcllayout label num {\if {given(label)}\label~\fi\num}
-\def usfmclset t {\usfmheading{\usfmalign{\usfmclalign}\inplace\usfmclstyle}{\usfmclabove}{\usfmclbelow}{\t\if {given(usfmchapalt)}{ \usfmcalayout{\usfmchapalt}}\fi}}
-\def usfmclall t {\gdef usfmcllabel {\trim{\t}}}
-\def usfmcl n t {\keep\set usfmchappending {0}\usfmclset{\t}}
-\def usfmclown {\keep\set usfmchappending {0}\usfmclset{\usfmcllayout{\usfmcllabel}{\usfmchapno}}}
-\def usfmlabelfirst {\if {usfmchappending > 0}\if {given(usfmcllabel)}\usfmclown\fi\fi}
+\newcommand{\usfmcllayout}[label, num]{\if {given(label)}\label~\fi\num}
+\newcommand{\usfmclset}[t]{\usfmheading{\usfmalign{\usfmclalign}\inplace\usfmclstyle}{\usfmclabove}{\usfmclbelow}{\t\if {given(usfmchapalt)}{ \usfmcalayout{\usfmchapalt}}\fi}}
+\newcommand{\usfmclall}[t]{\global\renewcommand{\usfmcllabel}{\trim{\t}}}
+\newcommand{\usfmcl}[n, t]{\keep\set usfmchappending {0}\usfmclset{\t}}
+\newcommand{\usfmclown}{\keep\set usfmchappending {0}\usfmclset{\usfmcllayout{\usfmcllabel}{\usfmchapno}}}
+\newcommand{\usfmlabelfirst}{\if {usfmchappending > 0}\if {given(usfmcllabel)}\usfmclown\fi\fi}
 
 // The chapter that waits begins here: usfmchapmaybe in a paragraph with no indentation, usfmchapfirst in one that has it
 // where nothing goes before.
-\def usfmchapmaybe {\usfmlabelfirst\if {usfmchappending > 0}\keep\set usfmchappending {0}\usfmchapfig\else\noindent\fi\ignorespaces}
-\def usfmchapfirst {\usfmlabelfirst\if {usfmchappending > 0}\keep\set usfmchappending {0}\usfmchapfig\fi\ignorespaces}
-// \usfmversestyle is how the number of a verse is set, the whole \font command: the book's typeface,
-// bold. usfmverseraise is how far it is raised, a macro so that an em in it is that of the text around the number, and
+\newcommand{\usfmchapmaybe}{\usfmlabelfirst\if {usfmchappending > 0}\keep\set usfmchappending {0}\usfmchapfig\else\noindent\fi\ignorespaces}
+\newcommand{\usfmchapfirst}{\usfmlabelfirst\if {usfmchappending > 0}\keep\set usfmchappending {0}\usfmchapfig\fi\ignorespaces}
+// \usfmversestyle is how the number of a verse is set: in the book's typeface,
+// bold. \usfmverseraise is how far it is raised, a macro so that an em in it is that of the text around the number, and
 // usfmversesep the space after it, where no line ends. \va, the number of a verse in another way of counting, comes after
 // it in brackets.
 //
@@ -272,18 +271,18 @@
 // on there. \usfmrangelayout is given the chapter and the verse of both.
 \newmark{usfmchapter}
 \newmark{usfmverse}
-\def usfmrangelayout chapter verse tochapter toverse {\chapter:\verse\if {chapter = tochapter}\if {verse != toverse}–\toverse\fi\else–\tochapter:\toverse\fi}
-\def usfmrange {\if {given("\the\firstusfmversemark")}\usfmrangelayout{\the\firstusfmchaptermark}{\head{\split{\the\firstusfmversemark}{-}}}{\the\botusfmchaptermark}{\last{\split{\the\botusfmversemark}{-}}}\fi}
-\def usfmversestyle {\font \docfont 7 bold}
-\def usfmverseraise {0.3em}
+\newcommand{\usfmrangelayout}[chapter, verse, tochapter, toverse]{\chapter:\verse\if {chapter = tochapter}\if {verse != toverse}–\toverse\fi\else–\tochapter:\toverse\fi}
+\newcommand{\usfmrange}{\if {given("\the\firstusfmversemark")}\usfmrangelayout{\the\firstusfmchaptermark}{\head{\split{\the\firstusfmversemark}{-}}}{\the\botusfmchaptermark}{\last{\split{\the\botusfmversemark}{-}}}\fi}
+\newcommand{\usfmversestyle}{\normalfont\fontsize{7}\bfseries}
+\newcommand{\usfmverseraise}{0.3em}
 \set usfmversesep {1.5}
-\def usfmverselayout num {\raise \usfmverseraise \hbox{\inplace\usfmversestyle\num}\kern \usfmversesep }
-\def usfmvalayout num {\usfmverselayout{(\num)}}
-\def usfmv n {\if {n != 1 and usfmverses > 0}\usfmverselayout{\n}\fi\mark[usfmchapter]{\usfmchapno}\mark[usfmverse]{\n}}
-\def usfmva n {\if {usfmverses > 0}\usfmvalayout{\n}\fi}
+\newcommand{\usfmverselayout}[num]{\raise \usfmverseraise \hbox{\inplace\usfmversestyle\num}\kern \usfmversesep }
+\newcommand{\usfmvalayout}[num]{\usfmverselayout{(\num)}}
+\newcommand{\usfmv}[n]{\if {n != 1 and usfmverses > 0}\usfmverselayout{\n}\fi\mark[usfmchapter]{\usfmchapno}\mark[usfmverse]{\n}}
+\newcommand{\usfmva}[n]{\if {usfmverses > 0}\usfmvalayout{\n}\fi}
 
 // A place where a line may end, // in the file; what it is given stands there where the line goes on.
-\def usfmoptbreak t {\allowbreak\t}
+\newcommand{\usfmoptbreak}[t]{\allowbreak\t}
 
 // ---- Body paragraphs ------------------------------------------------------------
 // \p is an indented paragraph — except a chapter's first paragraph, which opens flush with the chapter figure, and
@@ -297,27 +296,27 @@
 // \pm, \pmo, \pmc and \pmr are a text within the text, as a letter that is quoted: a paragraph of it, its opening, its
 // closing and what stands at its right. They are set in on both sides by usfmpmindent, and so are the lines of poetry
 // \qm and the items \lim in it. usfmpmindent and usfmmiindent are usfmpiindent until they are set themselves.
-\def usfmprosein left= right= first {\usfmshape{\left}{\right}{0 plus 1fil}{\first}{0}\if {usfmragged > 0}\raggedlines\set rightskip {\the{right} plus 1fil}\set parfillskip {0}\fi}
-\def usfmprose {\usfmprosein{0}{0}{\usfmpindent}}
-\def usfmp n {\par\usfmprose\usfmchapfirst}
-\def usfmps n {\usfmp{\n}}
-\def usfmpo n {\usfmp{\n}}
-\def usfmm n {\par\usfmprose\usfmchapmaybe}
-\def usfmnb n {\usfmm{\n}}
+\newcommand{\usfmprosein}[left: value, right: value, first]{\usfmshape{\left}{\right}{0 plus 1fil}{\first}{0}\if {usfmragged > 0}\raggedlines\set rightskip {\the{right} plus 1fil}\set parfillskip {0}\fi}
+\newcommand{\usfmprose}{\usfmprosein{0}{0}{\usfmpindent}}
+\newcommand{\usfmp}[n]{\par\usfmprose\usfmchapfirst}
+\newcommand{\usfmps}[n]{\usfmp{\n}}
+\newcommand{\usfmpo}[n]{\usfmp{\n}}
+\newcommand{\usfmm}[n]{\par\usfmprose\usfmchapmaybe}
+\newcommand{\usfmnb}[n]{\usfmm{\n}}
 \set usfmpiindent {12}
-\def usfmpi n= {\par\usfmprosein{n * usfmpiindent}{0}{0}\usfmchapmaybe}
-\def usfmpsi n {\usfmpi{\n}}
-\def usfmmiindent {\usfmpiindent}
-\def usfmmi n= {\par\usfmprosein{n * usfmmiindent}{0}{0}\usfmchapmaybe}
-\def usfmpmindent {\usfmpiindent}
-\def usfmpm n {\par\usfmprosein{usfmpmindent}{usfmpmindent}{\usfmpindent}\usfmchapfirst}
-\def usfmpmo n {\par\usfmprosein{usfmpmindent}{usfmpmindent}{0}\usfmchapmaybe}
-\def usfmpmc n {\usfmpmo{\n}}
-\def usfmpmr n {\par\usfmshape{0 plus 1fil}{\usfmpmindent}{0}{0}{0}\usfmchapmaybe}
-\def usfmpc n {\par\usfmcenter\usfmchapmaybe}
-\def usfmpr n {\par\usfmrightpar\usfmchapmaybe}
-\def usfmcls n {\usfmpr{\n}}
-\def usfmlit n {\usfmpr{\n}}
+\newcommand{\usfmpi}[n: value]{\par\usfmprosein{n * usfmpiindent}{0}{0}\usfmchapmaybe}
+\newcommand{\usfmpsi}[n]{\usfmpi{\n}}
+\newcommand{\usfmmiindent}{\usfmpiindent}
+\newcommand{\usfmmi}[n: value]{\par\usfmprosein{n * usfmmiindent}{0}{0}\usfmchapmaybe}
+\newcommand{\usfmpmindent}{\usfmpiindent}
+\newcommand{\usfmpm}[n]{\par\usfmprosein{usfmpmindent}{usfmpmindent}{\usfmpindent}\usfmchapfirst}
+\newcommand{\usfmpmo}[n]{\par\usfmprosein{usfmpmindent}{usfmpmindent}{0}\usfmchapmaybe}
+\newcommand{\usfmpmc}[n]{\usfmpmo{\n}}
+\newcommand{\usfmpmr}[n]{\par\usfmshape{0 plus 1fil}{\usfmpmindent}{0}{0}{0}\usfmchapmaybe}
+\newcommand{\usfmpc}[n]{\par\usfmcenter\usfmchapmaybe}
+\newcommand{\usfmpr}[n]{\par\usfmrightpar\usfmchapmaybe}
+\newcommand{\usfmcls}[n]{\usfmpr{\n}}
+\newcommand{\usfmlit}[n]{\usfmpr{\n}}
 
 // ---- Poetry ---------------------------------------------------------------------
 // Each poetry line is set on its own line, indented by its level: usfmqindent for level 1, a further
@@ -327,33 +326,33 @@
 // a stanza break, usfmbabove high.
 \set usfmqindent {18}
 \set usfmqlevelindent {18}
-\def usfmqhang {\the{1.5 * usfmqlevelindent}}
-\def usfmpoetry n= more= {\usfmshape{\the{usfmqindent + (n - 1) * usfmqlevelindent + more}}{0 plus 1fil}{0 plus 1fil}{0}{\usfmqhang}}
-\def usfmq n {\par\usfmpoetry{n}{0}\usfmchapmaybe}
-\def usfmqm n {\par\usfmpoetry{n}{usfmpmindent}\usfmchapmaybe}
-\def usfmqd n {\usfmq{\n}}
-\def usfmqc n {\usfmpc{\n}}
-\def usfmqr n {\usfmpr{\n}}
+\newcommand{\usfmqhang}{\the{1.5 * usfmqlevelindent}}
+\newcommand{\usfmpoetry}[n: value, more: value]{\usfmshape{\the{usfmqindent + (n - 1) * usfmqlevelindent + more}}{0 plus 1fil}{0 plus 1fil}{0}{\usfmqhang}}
+\newcommand{\usfmq}[n]{\par\usfmpoetry{n}{0}\usfmchapmaybe}
+\newcommand{\usfmqm}[n]{\par\usfmpoetry{n}{usfmpmindent}\usfmchapmaybe}
+\newcommand{\usfmqd}[n]{\usfmq{\n}}
+\newcommand{\usfmqc}[n]{\usfmpc{\n}}
+\newcommand{\usfmqr}[n]{\usfmpr{\n}}
 \set usfmphindent {18}
 \set usfmphhang {12}
-\def usfmph n= {\par\usfmprosein{n * usfmphindent}{0}{0}\set runoverindent {\usfmphhang}\usfmchapmaybe}
-\def usfmphi n {\usfmph{\n}}
+\newcommand{\usfmph}[n: value]{\par\usfmprosein{n * usfmphindent}{0}{0}\set runoverindent {\usfmphhang}\usfmchapmaybe}
+\newcommand{\usfmphi}[n]{\usfmph{\n}}
 \set usfmbabove {3pt plus 1pt minus 1pt}
-\def usfmb {\par\addvspace\usfmbabove}
+\newcommand{\usfmb}{\par\addvspace\usfmbabove}
 
 // ---- Divisions ------------------------------------------------------------------
 // \sd is space that divides the text, usfmsdabove high, and half as high at each level below the first. \pb begins a new
 // page. \esb and \esbe are around a sidebar, a short article beside the text: \usfmesbopen is what is set over it and
 // \usfmesbclose what is set under it, with usfmesbabove and usfmesbbelow around them.
 \set usfmsdabove {12}
-\def usfmsd n= {\par\addvspace {\the{usfmsdabove / pow(2, n - 1)}}}
-\def usfmpb {\par\vfill\eject}
+\newcommand{\usfmsd}[n: value]{\par\addvspace {\the{usfmsdabove / pow(2, n - 1)}}}
+\newcommand{\usfmpb}{\par\vfill\clearpage}
 \set usfmesbabove {9pt plus 3pt minus 3pt}
 \set usfmesbbelow {9pt plus 3pt minus 3pt}
-\def usfmesbopen {\hrule\nobreak\vskip 6pt}
-\def usfmesbclose {\nobreak\vskip 6pt\hrule}
-\def usfmesb {\par\addvspace\usfmesbabove\usfmesbopen}
-\def usfmesbe {\par\usfmesbclose\addvspace\usfmesbbelow}
+\newcommand{\usfmesbopen}{\hrule\nobreak\vspace{6pt}}
+\newcommand{\usfmesbclose}{\nobreak\vspace{6pt}\hrule}
+\newcommand{\usfmesb}{\par\addvspace\usfmesbabove\usfmesbopen}
+\newcommand{\usfmesbe}{\par\usfmesbclose\addvspace\usfmesbbelow}
 
 // ---- Lists ----------------------------------------------------------------------
 // An item is set in by usfmliindent for each level, and a line it runs on to by usfmlihang more. \lh and \lf are the
@@ -361,10 +360,10 @@
 // of words.
 \set usfmliindent {18}
 \set usfmlihang {12}
-\def usfmli n= {\par\usfmshape{\the{n * usfmliindent}}{0}{0 plus 1fil}{0}{\usfmlihang}\usfmchapmaybe}
-\def usfmlim n= {\par\usfmshape{\the{n * usfmliindent + usfmpmindent}}{\usfmpmindent}{0 plus 1fil}{0}{\usfmlihang}\usfmchapmaybe}
-\def usfmlh n {\usfmm{\n}}
-\def usfmlf n {\usfmm{\n}}
+\newcommand{\usfmli}[n: value]{\par\usfmshape{\the{n * usfmliindent}}{0}{0 plus 1fil}{0}{\usfmlihang}\usfmchapmaybe}
+\newcommand{\usfmlim}[n: value]{\par\usfmshape{\the{n * usfmliindent + usfmpmindent}}{\usfmpmindent}{0 plus 1fil}{0}{\usfmlihang}\usfmchapmaybe}
+\newcommand{\usfmlh}[n]{\usfmm{\n}}
+\newcommand{\usfmlf}[n]{\usfmm{\n}}
 
 // ---- Illustrations --------------------------------------------------------------
 // A USFM \fig figure. The reader hands \usfmfig the image path, the requested size (col = the text measure,
@@ -380,10 +379,10 @@
 \set usfmfigabove {0pt}
 \set usfmfigbelow {6pt plus 2pt minus 2pt}
 \set usfmfigcaptionalign {center}
-\def usfmfigcaptionstyle {\font \docfont 8 italic}
+\newcommand{\usfmfigcaptionstyle}{\normalfont\fontsize{8}\itshape}
 \set usfmfigcaptionabove {3pt plus 1pt minus 1pt}
-\def usfmfiglayout file width caption {\centerline{\includegraphics[width=\linewidth]{\file}}\if {given(caption)}\vskip \usfmfigcaptionabove{\usfmalign{\usfmfigcaptionalign}\inplace\usfmfigcaptionstyle\noindent\caption\par}\fi}
-\def usfmfig file width caption {\if {usfmfigures > 0}\par\addvspace\usfmfigabove\headingset{\usfmfiglayout{\file}{\width}{\caption}}\headingend{\usfmfigbelow}\fi}
+\newcommand{\usfmfiglayout}[file, width, caption]{\centerline{\includegraphics[width=\linewidth]{\file}}\if {given(caption)}\vspace{\usfmfigcaptionabove}{\usfmalign{\usfmfigcaptionalign}\inplace\usfmfigcaptionstyle\noindent\caption\par}\fi}
+\newcommand{\usfmfig}[file, width, caption]{\if {usfmfigures > 0}\par\addvspace\usfmfigabove\headingset{\usfmfiglayout{\file}{\width}{\caption}}\headingend{\usfmfigbelow}\fi}
 
 // ---- Inline character styles ----------------------------------------------------
 // Each kind of words has a style, run in a group of its own over the text around it. Those with nothing in theirs look
@@ -391,94 +390,94 @@
 // it leads to, which is not set. Words of Jesus are in usfmwjcolor, red by the convention, or with usfmredletter at 0 like the rest.
 // \sup, \ord, \fv and \fm are raised too.
 \set usfmwjcolor {#c0281e}
-\def usfmwjstyle {\if {usfmredletter > 0}\color{\usfmwjcolor}\fi}
-\def usfmndstyle {\scshape}
-\def usfmaddstyle {\itshape}
-\def usfmbkstyle {\itshape}
-\def usfmtlstyle {\itshape}
-\def usfmqtstyle {}
-\def usfmqsstyle {\itshape}
-\def usfmscstyle {\scshape}
-\def usfmemstyle {\itshape}
-\def usfmitstyle {\itshape}
-\def usfmbdstyle {\bfseries}
-\def usfmbditstyle {\bfseries\itshape}
-\def usfmkstyle {\itshape}
-\def usfmrqstyle {\itshape}
-\def usfmwstyle {}
-\def usfmnostyle {}
-\def usfmdcstyle {}
-\def usfmpnstyle {}
-\def usfmpngstyle {}
-\def usfmprostyle {}
-\def usfmrbstyle {}
-\def usfmwgstyle {}
-\def usfmwhstyle {}
-\def usfmwastyle {}
-\def usfmwlstyle {}
-\def usfmtastyle {}
-\def usfmndxstyle {}
-\def usfmaddpnstyle {\inplace\usfmaddstyle}
-\def usfmlikstyle {}
-\def usfmlivstyle {}
-\def usfmlitlstyle {}
-\def usfmplstyle {\bfseries}
-\def usfmjmpstyle {}
-\def usfmqacstyle {}
-\def usfmsigstyle {\itshape}
-\def usfmslsstyle {\itshape}
-\def usfmiorstyle {\itshape}
-\def usfmiqtstyle {\itshape}
-\def usfmsupstyle {}
-\def usfmordstyle {}
-\def usfmfvstyle {\bfseries}
-\def usfmfmstyle {\inplace\usfmcallerstyle}
+\newcommand{\usfmwjstyle}{\if {usfmredletter > 0}\color{\usfmwjcolor}\fi}
+\newcommand{\usfmndstyle}{\scshape}
+\newcommand{\usfmaddstyle}{\itshape}
+\newcommand{\usfmbkstyle}{\itshape}
+\newcommand{\usfmtlstyle}{\itshape}
+\newcommand{\usfmqtstyle}{}
+\newcommand{\usfmqsstyle}{\itshape}
+\newcommand{\usfmscstyle}{\scshape}
+\newcommand{\usfmemstyle}{\itshape}
+\newcommand{\usfmitstyle}{\itshape}
+\newcommand{\usfmbdstyle}{\bfseries}
+\newcommand{\usfmbditstyle}{\bfseries\itshape}
+\newcommand{\usfmkstyle}{\itshape}
+\newcommand{\usfmrqstyle}{\itshape}
+\newcommand{\usfmwstyle}{}
+\newcommand{\usfmnostyle}{}
+\newcommand{\usfmdcstyle}{}
+\newcommand{\usfmpnstyle}{}
+\newcommand{\usfmpngstyle}{}
+\newcommand{\usfmprostyle}{}
+\newcommand{\usfmrbstyle}{}
+\newcommand{\usfmwgstyle}{}
+\newcommand{\usfmwhstyle}{}
+\newcommand{\usfmwastyle}{}
+\newcommand{\usfmwlstyle}{}
+\newcommand{\usfmtastyle}{}
+\newcommand{\usfmndxstyle}{}
+\newcommand{\usfmaddpnstyle}{\inplace\usfmaddstyle}
+\newcommand{\usfmlikstyle}{}
+\newcommand{\usfmlivstyle}{}
+\newcommand{\usfmlitlstyle}{}
+\newcommand{\usfmplstyle}{\bfseries}
+\newcommand{\usfmjmpstyle}{}
+\newcommand{\usfmqacstyle}{}
+\newcommand{\usfmsigstyle}{\itshape}
+\newcommand{\usfmslsstyle}{\itshape}
+\newcommand{\usfmiorstyle}{\itshape}
+\newcommand{\usfmiqtstyle}{\itshape}
+\newcommand{\usfmsupstyle}{}
+\newcommand{\usfmordstyle}{}
+\newcommand{\usfmfvstyle}{\bfseries}
+\newcommand{\usfmfmstyle}{\inplace\usfmcallerstyle}
 
-\def usfmwj t {{\inplace\usfmwjstyle\t}}
-\def usfmnd t {{\inplace\usfmndstyle\t}}
-\def usfmadd t {{\inplace\usfmaddstyle\t}}
-\def usfmbk t {{\inplace\usfmbkstyle\t}}
-\def usfmtl t {{\inplace\usfmtlstyle\t}}
-\def usfmqt t {{\inplace\usfmqtstyle\t}}
-\def usfmqs t {{\inplace\usfmqsstyle\t}}
-\def usfmsc t {{\inplace\usfmscstyle\t}}
-\def usfmem t {{\inplace\usfmemstyle\t}}
-\def usfmit t {{\inplace\usfmitstyle\t}}
-\def usfmbd t {{\inplace\usfmbdstyle\t}}
-\def usfmbdit t {{\inplace\usfmbditstyle\t}}
-\def usfmk t {{\inplace\usfmkstyle\t}}
-\def usfmrq t {{\inplace\usfmrqstyle\t}}
-\def usfmw t {{\inplace\usfmwstyle\t}}
-\def usfmno t {{\inplace\usfmnostyle\t}}
-\def usfmdc t {{\inplace\usfmdcstyle\t}}
-\def usfmpn t {{\inplace\usfmpnstyle\t}}
-\def usfmpng t {{\inplace\usfmpngstyle\t}}
-\def usfmpro t {{\inplace\usfmprostyle\t}}
-\def usfmrb t gloss {{\inplace\usfmrbstyle\ruby{\t}{\gloss}}}
-\def usfmjmp t address {{\inplace\usfmjmpstyle\t}}
-\def usfmwg t {{\inplace\usfmwgstyle\t}}
-\def usfmwh t {{\inplace\usfmwhstyle\t}}
-\def usfmwa t {{\inplace\usfmwastyle\t}}
-\def usfmwl t {{\inplace\usfmwlstyle\t}}
-\def usfmta t {{\inplace\usfmtastyle\t}}
-\def usfmndx t {{\inplace\usfmndxstyle\t}}
-\def usfmaddpn t {{\inplace\usfmaddpnstyle\t}}
-\def usfmlik t {{\inplace\usfmlikstyle\t}}
-\def usfmliv t {{\inplace\usfmlivstyle\t}}
-\def usfmlitl t {{\inplace\usfmlitlstyle\t}}
-\def usfmpl t {{\inplace\usfmplstyle\t}}
-\def usfmqac t {{\inplace\usfmqacstyle\t}}
-\def usfmsig t {{\inplace\usfmsigstyle\t}}
-\def usfmsls t {{\inplace\usfmslsstyle\t}}
-\def usfmior t {{\inplace\usfmiorstyle\t}}
-\def usfmiqt t {{\inplace\usfmiqtstyle\t}}
-\def usfmsup t {{\inplace\usfmsupstyle\textsuperscript{\t}}}
-\def usfmord t {{\inplace\usfmordstyle\textsuperscript{\t}}}
-\def usfmfv t {{\inplace\usfmfvstyle\textsuperscript{\t}}}
-\def usfmfm t {{\inplace\usfmfmstyle\textsuperscript{\t}}}
+\newcommand{\usfmwj}[t]{{\inplace\usfmwjstyle\t}}
+\newcommand{\usfmnd}[t]{{\inplace\usfmndstyle\t}}
+\newcommand{\usfmadd}[t]{{\inplace\usfmaddstyle\t}}
+\newcommand{\usfmbk}[t]{{\inplace\usfmbkstyle\t}}
+\newcommand{\usfmtl}[t]{{\inplace\usfmtlstyle\t}}
+\newcommand{\usfmqt}[t]{{\inplace\usfmqtstyle\t}}
+\newcommand{\usfmqs}[t]{{\inplace\usfmqsstyle\t}}
+\newcommand{\usfmsc}[t]{{\inplace\usfmscstyle\t}}
+\newcommand{\usfmem}[t]{{\inplace\usfmemstyle\t}}
+\newcommand{\usfmit}[t]{{\inplace\usfmitstyle\t}}
+\newcommand{\usfmbd}[t]{{\inplace\usfmbdstyle\t}}
+\newcommand{\usfmbdit}[t]{{\inplace\usfmbditstyle\t}}
+\newcommand{\usfmk}[t]{{\inplace\usfmkstyle\t}}
+\newcommand{\usfmrq}[t]{{\inplace\usfmrqstyle\t}}
+\newcommand{\usfmw}[t]{{\inplace\usfmwstyle\t}}
+\newcommand{\usfmno}[t]{{\inplace\usfmnostyle\t}}
+\newcommand{\usfmdc}[t]{{\inplace\usfmdcstyle\t}}
+\newcommand{\usfmpn}[t]{{\inplace\usfmpnstyle\t}}
+\newcommand{\usfmpng}[t]{{\inplace\usfmpngstyle\t}}
+\newcommand{\usfmpro}[t]{{\inplace\usfmprostyle\t}}
+\newcommand{\usfmrb}[t, gloss]{{\inplace\usfmrbstyle\ruby{\t}{\gloss}}}
+\newcommand{\usfmjmp}[t, address]{{\inplace\usfmjmpstyle\t}}
+\newcommand{\usfmwg}[t]{{\inplace\usfmwgstyle\t}}
+\newcommand{\usfmwh}[t]{{\inplace\usfmwhstyle\t}}
+\newcommand{\usfmwa}[t]{{\inplace\usfmwastyle\t}}
+\newcommand{\usfmwl}[t]{{\inplace\usfmwlstyle\t}}
+\newcommand{\usfmta}[t]{{\inplace\usfmtastyle\t}}
+\newcommand{\usfmndx}[t]{{\inplace\usfmndxstyle\t}}
+\newcommand{\usfmaddpn}[t]{{\inplace\usfmaddpnstyle\t}}
+\newcommand{\usfmlik}[t]{{\inplace\usfmlikstyle\t}}
+\newcommand{\usfmliv}[t]{{\inplace\usfmlivstyle\t}}
+\newcommand{\usfmlitl}[t]{{\inplace\usfmlitlstyle\t}}
+\newcommand{\usfmpl}[t]{{\inplace\usfmplstyle\t}}
+\newcommand{\usfmqac}[t]{{\inplace\usfmqacstyle\t}}
+\newcommand{\usfmsig}[t]{{\inplace\usfmsigstyle\t}}
+\newcommand{\usfmsls}[t]{{\inplace\usfmslsstyle\t}}
+\newcommand{\usfmior}[t]{{\inplace\usfmiorstyle\t}}
+\newcommand{\usfmiqt}[t]{{\inplace\usfmiqtstyle\t}}
+\newcommand{\usfmsup}[t]{{\inplace\usfmsupstyle\textsuperscript{\t}}}
+\newcommand{\usfmord}[t]{{\inplace\usfmordstyle\textsuperscript{\t}}}
+\newcommand{\usfmfv}[t]{{\inplace\usfmfvstyle\textsuperscript{\t}}}
+\newcommand{\usfmfm}[t]{{\inplace\usfmfmstyle\textsuperscript{\t}}}
 
 // A cross-reference prints its display text, its canonical target available as a second argument for a linking document.
-\def usfmref d t {\d}
+\newcommand{\usfmref}[d, t]{\d}
 
 // ---- Footnotes ------------------------------------------------------------------
 // A footnote rides the foot of its page through the engine's \footnote, set small. Its parts: \fr the origin
@@ -490,80 +489,81 @@
 // running footnote sequence. A `-` caller means that it has no mark, in the text or at the note. Any other is used
 // verbatim — in \usfmcallerstyle, a small italic sigil, the way Louis Segond marks its per-passage cross-references
 // with italic letters a, b, c — and does not touch the counter.
-\def usfmfootnotestyle {\font \docfont 8 regular}
-\def usfmxrefstyle {\inplace\usfmfootnotestyle}
-\def usfmcallerstyle {\itshape}
+\newcommand{\usfmfootnotestyle}{\normalfont\fontsize{8}}
+\newcommand{\usfmxrefstyle}{\inplace\usfmfootnotestyle}
+\newcommand{\usfmcallerstyle}{\itshape}
 //
 // \ef and \ex, the longer notes and references of a study Bible, are set as \f and \x are until they are defined anew.
-\def usfmnote style c b {\if {usfmnotesby = "page"}\set footnoteperpage {1}\fi\if {c = "+"}\footnote{\inplace\style\b}\else\if {c = "-"}\footnote[]{\inplace\style\b}\else\footnote[{\inplace\usfmcallerstyle\c}]{\inplace\style\b}\fi\fi}
-\def usfmfootnote c b {\if {usfmnotes > 0}\usfmnote{\usfmfootnotestyle}{\c}{\b}\fi}
-\def usfmxref c b {\if {usfmxrefs > 0}\usfmnote{\usfmxrefstyle}{\c}{\b}\fi}
-\def usfmef c b {\usfmfootnote{\c}{\b}}
-\def usfmex c b {\usfmxref{\c}{\b}}
+\newcommand{\usfmnote}[style, c, b]{\if {usfmnotesby = "page"}\set footnoteperpage {1}\fi\if {c = "+"}\footnote{\inplace\style\b}\else\if {c = "-"}\footnote[]{\inplace\style\b}\else\footnote[{\inplace\usfmcallerstyle\c}]{\inplace\style\b}\fi\fi}
+\newcommand{\usfmfootnote}[c, b]{\if {usfmnotes > 0}\usfmnote{\usfmfootnotestyle}{\c}{\b}\fi}
+\newcommand{\usfmxref}[c, b]{\if {usfmxrefs > 0}\usfmnote{\usfmxrefstyle}{\c}{\b}\fi}
+\newcommand{\usfmef}[c, b]{\usfmfootnote{\c}{\b}}
+\newcommand{\usfmex}[c, b]{\usfmxref{\c}{\b}}
 
 // The reader passes the origin reference, \fr or \xo, with the space the source put after it ("2:17 "). It is trimmed
 // and a space of the note's own type set after it, so there is exactly one whether or not the source had one.
-\def usfmfrstyle {\bfseries}
-\def usfmftstyle {}
-\def usfmfqstyle {\itshape}
-\def usfmfqastyle {\itshape}
-\def usfmfqbstyle {\itshape}
-\def usfmfkstyle {\scshape}
-\def usfmflstyle {}
-\def usfmfpstyle {}
-\def usfmfwstyle {}
-\def usfmfdcstyle {}
-\def usfmfsstyle {}
-\def usfmxostyle {\bfseries}
-\def usfmxtstyle {}
-\def usfmxqstyle {\itshape}
-\def usfmxkstyle {\scshape}
-\def usfmxotstyle {}
-\def usfmxntstyle {}
-\def usfmxtastyle {}
-\def usfmxopstyle {\inplace\usfmxostyle}
-\def usfmxdcstyle {}
+\newcommand{\usfmfrstyle}{\bfseries}
+\newcommand{\usfmftstyle}{}
+\newcommand{\usfmfqstyle}{\itshape}
+\newcommand{\usfmfqastyle}{\itshape}
+\newcommand{\usfmfqbstyle}{\itshape}
+\newcommand{\usfmfkstyle}{\scshape}
+\newcommand{\usfmflstyle}{}
+\newcommand{\usfmfpstyle}{}
+\newcommand{\usfmfwstyle}{}
+\newcommand{\usfmfdcstyle}{}
+\newcommand{\usfmfsstyle}{}
+\newcommand{\usfmxostyle}{\bfseries}
+\newcommand{\usfmxtstyle}{}
+\newcommand{\usfmxqstyle}{\itshape}
+\newcommand{\usfmxkstyle}{\scshape}
+\newcommand{\usfmxotstyle}{}
+\newcommand{\usfmxntstyle}{}
+\newcommand{\usfmxtastyle}{}
+\newcommand{\usfmxopstyle}{\inplace\usfmxostyle}
+\newcommand{\usfmxdcstyle}{}
 
-\def usfmfr t {{\inplace\usfmfrstyle\trim{\t}} }
-\def usfmft t {{\inplace\usfmftstyle\t}}
-\def usfmfq t {{\inplace\usfmfqstyle\t}}
-\def usfmfqa t {{\inplace\usfmfqastyle\t}}
-\def usfmfqb t {{\inplace\usfmfqbstyle\t}}
-\def usfmfk t {{\inplace\usfmfkstyle\t}}
-\def usfmfl t {{\inplace\usfmflstyle\t}}
-\def usfmfp t {{\inplace\usfmfpstyle\t}}
-\def usfmfw t {{\inplace\usfmfwstyle\t}}
-\def usfmfdc t {{\inplace\usfmfdcstyle\t}}
-\def usfmfs t {{\inplace\usfmfsstyle\t}}
-\def usfmxo t {{\inplace\usfmxostyle\trim{\t}} }
-\def usfmxt t {{\inplace\usfmxtstyle\t}}
-\def usfmxq t {{\inplace\usfmxqstyle\t}}
-\def usfmxk t {{\inplace\usfmxkstyle\t}}
-\def usfmxot t {{\inplace\usfmxotstyle\t}}
-\def usfmxnt t {{\inplace\usfmxntstyle\t}}
-\def usfmxta t {{\inplace\usfmxtastyle\t}}
-\def usfmxop t {{\inplace\usfmxopstyle\trim{\t}} }
-\def usfmxdc t {{\inplace\usfmxdcstyle\t}}
+\newcommand{\usfmfr}[t]{{\inplace\usfmfrstyle\trim{\t}} }
+\newcommand{\usfmft}[t]{{\inplace\usfmftstyle\t}}
+\newcommand{\usfmfq}[t]{{\inplace\usfmfqstyle\t}}
+\newcommand{\usfmfqa}[t]{{\inplace\usfmfqastyle\t}}
+\newcommand{\usfmfqb}[t]{{\inplace\usfmfqbstyle\t}}
+\newcommand{\usfmfk}[t]{{\inplace\usfmfkstyle\t}}
+\newcommand{\usfmfl}[t]{{\inplace\usfmflstyle\t}}
+\newcommand{\usfmfp}[t]{{\inplace\usfmfpstyle\t}}
+\newcommand{\usfmfw}[t]{{\inplace\usfmfwstyle\t}}
+\newcommand{\usfmfdc}[t]{{\inplace\usfmfdcstyle\t}}
+\newcommand{\usfmfs}[t]{{\inplace\usfmfsstyle\t}}
+\newcommand{\usfmxo}[t]{{\inplace\usfmxostyle\trim{\t}} }
+\newcommand{\usfmxt}[t]{{\inplace\usfmxtstyle\t}}
+\newcommand{\usfmxq}[t]{{\inplace\usfmxqstyle\t}}
+\newcommand{\usfmxk}[t]{{\inplace\usfmxkstyle\t}}
+\newcommand{\usfmxot}[t]{{\inplace\usfmxotstyle\t}}
+\newcommand{\usfmxnt}[t]{{\inplace\usfmxntstyle\t}}
+\newcommand{\usfmxta}[t]{{\inplace\usfmxtastyle\t}}
+\newcommand{\usfmxop}[t]{{\inplace\usfmxopstyle\trim{\t}} }
+\newcommand{\usfmxdc}[t]{{\inplace\usfmxdcstyle\t}}
 
 // ---- Tables ---------------------------------------------------------------------
 // A USFM table (\tr rows of \tc / \th cells) is translated to one \usfmtable, whose first argument is a column
-// spec (one letter per column) and whose body is the cells joined with & and rows with \\ — the engine's \tabular
+// spec (one letter per column) and whose body is the cells joined with & and rows with \\ — the engine's tabular
 // lays them out. A \tcr or \thr cell is at the right of its column and a \tcc or \thc one in the middle, whatever
 // the other cells of the column are, so the columns themselves are all to the left. Header cells are bold; the table stands off from the surrounding text.
 \set usfmtableabove {6pt plus 2pt minus 2pt}
 \set usfmtablebelow {6pt plus 2pt minus 2pt}
-\def usfmtable s b {\usfmlabelfirst\if {usfmchappending > 0}\usfmclown\fi\par\usfmprose\addvspace\usfmtableabove{\set longtableabove {0}\set longtablebelow {0}\def longtablecontinued {}\def longtabletobecontinued {}\usfmtableset{\s}{\b}}\global\set usfmtableiswide {0}\par\addvspace\usfmtablebelow\noindent}
+\newcommand{\usfmtable}[s, b]{\usfmlabelfirst\if {usfmchappending > 0}\usfmclown\fi\par\usfmprose\addvspace\usfmtableabove{\set longtableabove {0}\set longtablebelow {0}\renewcommand{\longtablecontinued}{}\renewcommand{\longtabletobecontinued}{}\usfmtableset{\s}{\b}}\global\set usfmtableiswide {0}\par\addvspace\usfmtablebelow\noindent}
 // One that is wider than the page has columns that share its width, in which long cells are paragraphs, as \usfmtablewide
 // says ahead of it. It goes on over as many pages as it needs, and nothing is said of that.
 \set usfmtableiswide {0}
-\def usfmtablewide s {\global\set usfmtableiswide {1}\gdef usfmtablefit b {\usfmtablerows{\s}{\b}}}
-\def usfmtableset s b {\if {usfmtableiswide > 0 and \widthof{\tabular{\s}{\b}} > hsize}\usfmtablefit{\b}\else\usfmtablerows{\s}{\b}\fi}
-\def usfmtablerows s b {\begin{longtable} pos:l {\s}\b\end{longtable}}
-\def usfmtcstyle {}
-\def usfmthstyle {\bfseries}
-\def usfmtc t {{\inplace\usfmtcstyle\t}}
-\def usfmth t {{\inplace\usfmthstyle\t}}
-\def usfmtcc t {\multicolumn{1}{c}{\usfmtc{\t}}}
-\def usfmtcr t {\multicolumn{1}{r}{\usfmtc{\t}}}
-\def usfmthc t {\multicolumn{1}{c}{\usfmth{\t}}}
-\def usfmthr t {\multicolumn{1}{r}{\usfmth{\t}}}
+\newcommand{\usfmtablefit}[b]{}
+\newcommand{\usfmtablewide}[s]{\global\set usfmtableiswide {1}\global\renewcommand{\usfmtablefit}[b]{\usfmtablerows{\s}{\b}}}
+\newcommand{\usfmtableset}[s, b]{\if {usfmtableiswide > 0 and \widthof{\begin{tabular}{\s}\b\end{tabular}} > hsize}\usfmtablefit{\b}\else\usfmtablerows{\s}{\b}\fi}
+\newcommand{\usfmtablerows}[s, b]{\begin{longtable}[l]{\s}\b\end{longtable}}
+\newcommand{\usfmtcstyle}{}
+\newcommand{\usfmthstyle}{\bfseries}
+\newcommand{\usfmtc}[t]{{\inplace\usfmtcstyle\t}}
+\newcommand{\usfmth}[t]{{\inplace\usfmthstyle\t}}
+\newcommand{\usfmtcc}[t]{\multicolumn{1}{c}{\usfmtc{\t}}}
+\newcommand{\usfmtcr}[t]{\multicolumn{1}{r}{\usfmtc{\t}}}
+\newcommand{\usfmthc}[t]{\multicolumn{1}{c}{\usfmth{\t}}}
+\newcommand{\usfmthr}[t]{\multicolumn{1}{r}{\usfmth{\t}}}
