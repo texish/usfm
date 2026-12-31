@@ -202,11 +202,11 @@
 
 // ---- Chapters and verses --------------------------------------------------------
 // A chapter number is held until the next body paragraph, which opens with it set as a large figure (\usfmclayout)
-// — so the number leads the chapter's first paragraph, after any heading. The figure is document's \lettrine with an
+// — so the number leads the chapter's first paragraph, after any heading. The figure is document's \dropcap with an
 // empty word-remainder: the number is enlarged until it spans two lines (its top on the first line's cap height,
-// its baseline on the second) and the opening lines are carved around it. \lettrine opens the paragraph itself (it
+// its baseline on the second) and the opening lines are carved around it. \dropcap opens the paragraph itself (it
 // registers the carve between paragraphs, then runs its own \noindent), so the paragraph macros emit the figure in
-// vertical mode — they no longer \noindent ahead of it. Because \lettrine carves with a \cutout rather than a
+// vertical mode — they no longer \noindent ahead of it. Because \dropcap carves with a \cutout rather than a
 // hanging indent, the carve reaches across a paragraph break: a chapter whose verse 1 is a short one-line
 // paragraph, followed by verse 2 as a new paragraph, still flows that next paragraph around the number instead of
 // letting it ride onto the figure. Verse numbers are small and raised, in the bold of the main family as the figure is
@@ -237,7 +237,7 @@
 \set usfmclines {2}
 \set usfmcsep {5}
 \newcommand{\usfmchapalt}{}
-\newcommand{\usfmclayout}[num]{\lettrine[\usfmclines][\usfmcsep]{\num}{}}
+\newcommand{\usfmclayout}[num]{\dropcap[\usfmclines][\usfmcsep]{\num}{}}
 \newcommand{\usfmcastyle}{\itshape}
 \newcommand{\usfmcalayout}[num]{{\inplace\usfmcastyle(\num)}}
 \newcommand{\usfmchapfig}{{\inplace\usfmcstyle\usfmclayout{\usfmchapno}}\if {given(usfmchapalt)}\usfmcalayout{\usfmchapalt} \fi}
