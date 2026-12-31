@@ -489,12 +489,14 @@
 // running footnote sequence. A `-` caller means that it has no mark, in the text or at the note. Any other is used
 // verbatim — in \usfmcallerstyle, a small italic sigil, the way Louis Segond marks its per-passage cross-references
 // with italic letters a, b, c — and does not touch the counter.
+//
+// A note mostly begins with the figures of its origin, 1:1, so a thin space keeps the mark before it apart from them.
 \newcommand{\usfmfootnotestyle}{\normalfont\fontsize{8}}
 \newcommand{\usfmxrefstyle}{\inplace\usfmfootnotestyle}
 \newcommand{\usfmcallerstyle}{\itshape}
 //
 // \ef and \ex, the longer notes and references of a study Bible, are set as \f and \x are until they are defined anew.
-\newcommand{\usfmnote}[style, c, b]{\if {usfmnotesby = "page"}\set footnoteperpage {1}\fi\if {c = "+"}\footnote{\inplace\style\b}\else\if {c = "-"}\footnote[]{\inplace\style\b}\else\footnote[{\inplace\usfmcallerstyle\c}]{\inplace\style\b}\fi\fi}
+\newcommand{\usfmnote}[style, c, b]{\if {usfmnotesby = "page"}\set footnoteperpage {1}\fi\if {c = "+"}\footnote{\inplace\style\,\b}\else\if {c = "-"}\footnote[]{\inplace\style\b}\else\footnote[{\inplace\usfmcallerstyle\c}]{\inplace\style\,\b}\fi\fi}
 \newcommand{\usfmfootnote}[c, b]{\if {usfmnotes > 0}\usfmnote{\usfmfootnotestyle}{\c}{\b}\fi}
 \newcommand{\usfmxref}[c, b]{\if {usfmxrefs > 0}\usfmnote{\usfmxrefstyle}{\c}{\b}\fi}
 \newcommand{\usfmef}[c, b]{\usfmfootnote{\c}{\b}}

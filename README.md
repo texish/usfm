@@ -85,6 +85,9 @@ Each of these is 1, and with 0 leaves something out.
 
 `\set usfmragged {1}` has prose ragged at the right, as suits a narrow page. `\set usfmnotesby {page}` numbers the footnotes anew on each page, `chapter` in each chapter; the default is `book`.
 
+The text block is that of `document`, which goes by the paper and is made for lines of one column. For two set the page wider, as
+`\geometry{margin=1in}`: `multicols` has columns of 167 points without it.
+
 ## Readings over characters
 
 `\rb 哀|あい\rb*` sets the gloss as a [reading](https://github.com/texish/texish/blob/v0.0.5/docs/reference/text.md) over the characters, and `\rb 哀歌|gloss="あい:か"\rb*` a part of it over

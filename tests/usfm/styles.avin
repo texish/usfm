@@ -185,7 +185,7 @@ noMark()
   val text = textOf(run)
   assertLacks(text, "-")
   assertHas(text, "WORDand1")
-  assertHas(text, "NOTECROSS1.LAST")
+  assertHas(text, "NOTECROSS1LAST")
 
 @test("a centred line of poetry is in the middle, at the head of a chapter's figure or not")
 centredPoetry()

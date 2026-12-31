@@ -205,7 +205,7 @@ noteNumbers()
     s"\\usepackage{usfm}\n\\renewcommand{\\footline}{}\\set usfmnotesby {$by}\\usfm{a.usfm}",
     {"a.usfm": body},
   )).map(
-    text -> Regex(raw"n?(\d)\.").findAllIn(text).map(_.filter(_.isDigit)).mkString("")
+    text -> Regex(raw"(\d)n").findAllIn(text).map(_.filter(_.isDigit)).mkString("")
   ).mkString("|")
   assertEq(numbers("book"), "123|4")
   assertEq(numbers("chapter"), "121|2")
