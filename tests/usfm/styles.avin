@@ -22,7 +22,7 @@ import texish.testing.{
 
 private setScripture(body: string, styling: string = "") -> Run =
   once(
-    s"\\usepackage{usfm}\\renewcommand{\\includegraphics}[o=, f]{IMAGE}$styling\n$body\n",
+    s"\\usepackage{usfm}\\renewcommand{\\includegraphics}[2][]{IMAGE}$styling\n$body\n",
     fonts = ChosenFonts(),
   )
 
